@@ -65,12 +65,12 @@
       escapeHtml(leader.name) +
       '" loading="eager" decoding="async"></figure>' +
       '</div>' +
-      '<p class="profile-bio">' +
-      escapeHtml(i18n.tText(leader.bio)) +
-      '</p>' +
-      (leader.bio2
-        ? '<p class="profile-bio">' + escapeHtml(i18n.tText(leader.bio2)) + '</p>'
-        : '');
+      [leader.bio, leader.bio2, leader.bio3]
+        .filter(Boolean)
+        .map(function (paragraph) {
+          return '<p class="profile-bio">' + escapeHtml(i18n.tText(paragraph)) + '</p>';
+        })
+        .join('');
 
     document.title = leader.name + ' | KCVA';
   }

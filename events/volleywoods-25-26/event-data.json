@@ -148,6 +148,77 @@
     }
   ],
   "standings": {
-    "divisions": []
+    "divisions": [
+      {
+        "id": "girls",
+        "title": {
+          "en": "Girls",
+          "zh": "女子组"
+        },
+        "rows": [
+          {
+            "position": 1,
+            "school": {
+              "en": "Olive Tree International Academy, BFSU",
+              "zh": "北京外国语大学附属杭州橄榄树学校"
+            },
+            "abbr": "OTIA"
+          },
+          {
+            "position": 2,
+            "school": {
+              "en": "Shanghai Qibao Dwight High School",
+              "zh": "上海七宝德怀特高级中学"
+            },
+            "abbr": "Troy"
+          },
+          {
+            "position": 3,
+            "school": {
+              "en": "Ulink College of Shanghai",
+              "zh": "上海领科双语学校"
+            },
+            "abbr": "UCS"
+          }
+        ]
+      },
+      {
+        "id": "boys",
+        "title": {
+          "en": "Boys",
+          "zh": "男子组"
+        },
+        "rows": [
+          {
+            "position": 1,
+            "school": {
+              "en": "Ulink College of Shanghai",
+              "zh": "上海领科双语学校"
+            },
+            "abbr": "UCS"
+          },
+          {
+            "position": 2,
+            "school": {
+              "en": "Nord Anglia Chinese International School, Shanghai",
+              "zh": "上海闵行区诺达双语学校"
+            },
+            "abbr": "NACIS"
+          },
+          {
+            "position": 3,
+            "school": {
+              "en": "Olive Tree International Academy, BFSU",
+              "zh": "北京外国语大学附属杭州橄榄树学校"
+            },
+            "abbr": "OTIA"
+          }
+        ]
+      }
+    ]
+  },
+  "posterType": {
+    "en": "VOLLEYBALL OPEN TOURNAMENT",
+    "zh": "排球公开锦标赛"
   }
 }

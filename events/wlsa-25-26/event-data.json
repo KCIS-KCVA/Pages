@@ -123,6 +123,101 @@
   ],
   "volunteers": [],
   "standings": {
-    "divisions": []
+    "divisions": [
+      {
+        "id": "girls",
+        "title": {
+          "en": "Girls",
+          "zh": "女子组"
+        },
+        "rows": [
+          {
+            "position": 1,
+            "school": {
+              "en": "Overseas Chinese Academy of Chiway, Suzhou",
+              "zh": "苏州工业园区海归人才子女学校"
+            },
+            "abbr": "OCAC"
+          },
+          {
+            "position": 2,
+            "school": {
+              "en": "Suzhou North America High School",
+              "zh": "苏州北美国际高级中学"
+            },
+            "abbr": "SNA"
+          },
+          {
+            "position": 3,
+            "school": {
+              "en": "WLSA Shanghai School",
+              "zh": "WLSA上海学校"
+            },
+            "abbr": "WLSA"
+          },
+          {
+            "position": 4,
+            "school": {
+              "en": "Kang Chiao International School, Kunshan",
+              "zh": "昆山康桥国际学校"
+            },
+            "abbr": "KCIS"
+          },
+          {
+            "position": 5,
+            "school": {
+              "en": "Shanghai Soong Ching Ling School",
+              "zh": "上海宋庆龄学校"
+            },
+            "abbr": "JCVU"
+          }
+        ]
+      },
+      {
+        "id": "boys",
+        "title": {
+          "en": "Boys",
+          "zh": "男子组"
+        },
+        "rows": [
+          {
+            "position": 1,
+            "school": {
+              "en": "WLSA Shanghai School",
+              "zh": "WLSA上海学校"
+            },
+            "abbr": "WLSA"
+          },
+          {
+            "position": 2,
+            "school": {
+              "en": "Suzhou North America High School",
+              "zh": "苏州北美国际高级中学"
+            },
+            "abbr": "SNA"
+          },
+          {
+            "position": 3,
+            "school": {
+              "en": "Kang Chiao International School, Kunshan",
+              "zh": "昆山康桥国际学校"
+            },
+            "abbr": "KCIS"
+          },
+          {
+            "position": 4,
+            "school": {
+              "en": "Shanghai United International School, Qingpu Campus",
+              "zh": "上海青浦协和双语学校"
+            },
+            "abbr": "SUIS QP"
+          }
+        ]
+      }
+    ]
+  },
+  "posterType": {
+    "en": "VOLLEYBALL OPEN TOURNAMENT",
+    "zh": "排球公开锦标赛"
   }
 }

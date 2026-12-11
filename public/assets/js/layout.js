@@ -219,6 +219,9 @@
       '<li><a href="https://v.douyin.com/Ssv-Mpl54Nw/" target="_blank" rel="noopener noreferrer">' +
       t('footer.douyin') +
       '</a></li>' +
+      '<li><a href="https://xhslink.com/o/9nvXdilJmXH" target="_blank" rel="noopener noreferrer">' +
+      t('footer.rednote') +
+      '</a></li>' +
       '</ul>' +
       '</div>' +
       '</div>' +

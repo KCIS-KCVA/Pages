@@ -8,7 +8,6 @@
   if (!i18n || !root) return;
 
   var eventData = null;
-  var sponsors = null;
   var statusOverride = null;
   var lastError = null;
   var toastTimer = null;
@@ -270,11 +269,18 @@
     var heroImage = './session-hero-image.png';
     return (
       '<section class="event-hero" aria-labelledby="event-title">' +
-      '<div class="event-hero-top"><div class="shell"><a class="event-back" href="/events/">' +
+      '<div class="event-hero-top"><div class="shell"><div class="event-hero-actions"><a class="event-back" href="/events/">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>' +
       '<span>' +
       escapeHtml(i18n.t('event.backToEvents')) +
-      '</span></a></div></div>' +
+      '</span></a>' +
+      '<button class="event-share" type="button" data-event-share aria-label="' +
+      escapeAttr(i18n.t('event.shareEvent')) +
+      '" title="' +
+      escapeAttr(i18n.t('event.shareEvent')) +
+      '">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="m16 6-4-4-4 4"></path><path d="M12 2v15"></path></svg>' +
+      '</button></div></div></div>' +
       '<div class="event-hero-media"><img src="' +
       escapeAttr(heroImage) +
       '" alt="" fetchpriority="high"></div>' +
@@ -433,120 +439,20 @@
     );
   }
 
-  function renderSponsors() {
-    if (!sponsors || !sponsors.length) return '';
-
-    var tiles = sponsors
-      .map(function (sponsor) {
-        var theme = sponsor.theme === 'dark' ? 'dark' : 'light';
-        return (
-          '<button class="event-sponsor-tile event-sponsor-tile--' +
-          theme +
-          '" type="button" aria-pressed="false" aria-label="' +
-          escapeAttr(sponsor.name) +
-          '"><img src="' +
-          escapeAttr(sponsor.logo) +
-          '" alt="' +
-          escapeAttr(sponsor.name) +
-          '" loading="eager" decoding="async"></button>'
-        );
-      })
-      .join('');
-
-    return (
-      '<section class="sponsor-strip" aria-label="' +
-      escapeAttr(i18n.t('sponsorship.partnersTitle')) +
-      '"><div class="shell"><div class="sponsor-strip-head"><p class="sponsor-strip-label">' +
-      escapeHtml(i18n.t('sponsorship.partnersTitle')) +
-      '</p><p class="sponsor-strip-hint">' +
-      escapeHtml(i18n.t('event.sponsorHint')) +
-      '</p></div><div class="event-sponsor-grid">' +
-      tiles +
-      '</div></div></section>'
-    );
-  }
-
-  function loadSponsors() {
-    return fetch('/data/sponsors.json', { cache: 'no-cache', headers: { Accept: 'application/json' } })
-      .then(function (response) {
-        if (!response.ok) throw new Error('Unable to load sponsors');
-        return response.json();
-      })
-      .then(function (data) {
-        sponsors = Array.isArray(data) ? data : [];
-      })
-      .catch(function () {
-        sponsors = [];
-      });
-  }
-
-  function tableHeaders() {
-    var headers = [
-      'event.table.position',
-      'event.table.team',
-      'event.table.played',
-      'event.table.wins',
-      'event.table.losses',
-    ];
-
-    if (getSportKey() === 'frisbee') {
-      headers.push('event.table.diff', 'event.table.sotg', 'event.table.points');
-    } else if (getSportKey() === 'basketball') {
-      headers.push(
-        'event.table.pf',
-        'event.table.pa',
-        'event.table.diff',
-        'event.table.points',
-      );
-    } else {
-      headers.push('event.table.sets', 'event.table.points');
+  function rankLabel(position) {
+    var number = Number(position);
+    if (!Number.isFinite(number) || number <= 0) return '';
+    if (i18n.getLanguage() === 'zh') return '第' + number + '名';
+    var mod100 = number % 100;
+    var suffix = 'th';
+    if (mod100 < 11 || mod100 > 13) {
+      suffix = number % 10 === 1 ? 'st' : number % 10 === 2 ? 'nd' : number % 10 === 3 ? 'rd' : 'th';
     }
-
-    return headers
-      .map(function (key) {
-        return '<th scope="col">' + escapeHtml(i18n.t(key)) + '</th>';
-      })
-      .join('');
+    return number + suffix;
   }
 
-  function tableRows(division) {
-    var rows = division.rows || [];
-    return rows
-      .map(function (row) {
-        var sport = getSportKey();
-        var topThree = Number(row.position) >= 1 && Number(row.position) <= 3;
-        var cells = [row.position, row.team, row.played, row.won, row.lost];
-
-        if (sport === 'frisbee') {
-          cells.push(row.setsOrDiff, row.sotg == null ? '-' : row.sotg);
-        } else if (sport === 'basketball') {
-          var pf = Number(row.pf || 0);
-          var pa = Number(row.pa || 0);
-          var diff = row.diff;
-          if (diff == null || diff === '') {
-            var difference = pf - pa;
-            diff = difference > 0 ? '+' + difference : String(difference);
-          }
-          cells.push(row.pf == null ? '-' : row.pf, row.pa == null ? '-' : row.pa, diff);
-        } else {
-          cells.push(row.setsOrDiff);
-        }
-
-        cells.push(row.points);
-
-        return (
-          '<tr' +
-          (topThree ? ' class="is-top-three"' : '') +
-          '>' +
-          cells
-            .map(function (cell) {
-              return '<td>' + escapeHtml(cell == null ? '-' : cell) + '</td>';
-            })
-            .join('') +
-          '</tr>'
-        );
-      })
-      .join('');
+  function schoolName(row) {
+    return i18n.tText(row.school || row.team || '');
   }
 
   function safeId(value) {
@@ -580,34 +486,57 @@
       .map(function (division) {
         var divisionId = safeId(division.id);
         var divisionTitle = i18n.tText(division.title);
+        var rows = Array.isArray(division.rows) ? division.rows : [];
+
         return (
           '<div class="division" id="results-' +
           escapeAttr(divisionId) +
           '">' +
-          '<div class="division-head">' +
-          '<div><h2 class="division-kicker">' +
+          '<div class="division-head"><div><h2 class="division-kicker">' +
           escapeHtml(divisionTitle) +
           '</h2><p class="division-subtitle">' +
           escapeHtml(i18n.t('event.results')) +
-          '</p></div>' +
-          '<button class="share-btn" type="button" data-division="' +
-          escapeAttr(divisionId) +
-          '" aria-label="' +
-          escapeAttr(i18n.t('event.share') + ' ' + divisionTitle) +
+          '</p></div></div>' +
+          '<div class="result-list" role="list" aria-label="' +
+          escapeAttr(divisionTitle + ' ' + i18n.t('event.results')) +
           '">' +
-          escapeHtml(i18n.t('event.share')) +
-          '</button>' +
-          '</div>' +
-          '<div class="table-wrap" tabindex="0" role="region" aria-label="' +
-          escapeAttr(i18n.t('event.tableLabel', { division: divisionTitle })) +
-          '"><table class="results-table"><caption class="sr-only">' +
-          escapeHtml(i18n.t('event.tableLabel', { division: divisionTitle })) +
-          '</caption><thead><tr>' +
-          tableHeaders() +
-          '</tr></thead><tbody>' +
-          tableRows(division) +
-          '</tbody></table></div>' +
-          '</div>'
+          rows
+            .map(function (row) {
+              var position = Number(row.position);
+              var topThree = position >= 1 && position <= 3;
+              var team = schoolName(row);
+              var abbr = row.abbr || '';
+              var rank = rankLabel(position);
+              return (
+                '<div class="result-row' +
+                (topThree ? ' is-top-three' : '') +
+                '" role="listitem">' +
+                '<span class="result-rank">' +
+                escapeHtml(rank) +
+                '</span>' +
+                '<span class="result-school"><span class="result-school-full">' +
+                escapeHtml(team) +
+                '</span>' +
+                (abbr
+                  ? '<span class="result-school-abbr">' + escapeHtml(abbr) + '</span>'
+                  : '') +
+                '</span>' +
+                '<button class="share-btn result-share-btn" type="button" data-division="' +
+                escapeAttr(divisionId) +
+                '" data-position="' +
+                escapeAttr(position) +
+                '" aria-label="' +
+                escapeAttr(
+                  i18n.t('event.share') + ' ' + team + ' ' + i18n.t('event.poster'),
+                ) +
+                '">' +
+                escapeHtml(i18n.t('event.share')) +
+                '</button>' +
+                '</div>'
+              );
+            })
+            .join('') +
+          '</div></div>'
         );
       })
       .join('');
@@ -717,15 +646,85 @@
     }, 2400);
   }
 
+  function copyEventLink() {
+    var url = window.location.href;
+    var done = function () {
+      showToast(i18n.t('event.linkCopied'));
+    };
+    var fallback = function () {
+      var field = document.createElement('textarea');
+      field.value = url;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      try {
+        if (!document.execCommand('copy')) throw new Error('Copy failed');
+        done();
+      } catch (error) {
+        showToast(i18n.t('event.shareEventError'));
+      }
+      document.body.removeChild(field);
+    };
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(url).then(done).catch(fallback);
+      return;
+    }
+    fallback();
+  }
+
+  function bindEventShare() {
+    var button = root.querySelector('[data-event-share]');
+    if (!button || !eventData) return;
+
+    button.addEventListener('click', function () {
+      var url = window.location.href;
+      var title = i18n.tText(eventData.title) + ' | KCVA';
+      var shareData = {
+        title: title,
+        text: i18n.tText(eventData.title),
+        url: url,
+      };
+
+      if (navigator.share) {
+        button.setAttribute('aria-busy', 'true');
+        navigator
+          .share(shareData)
+          .catch(function (error) {
+            if (!error || error.name !== 'AbortError') copyEventLink();
+          })
+          .then(function () {
+            button.removeAttribute('aria-busy');
+          });
+        return;
+      }
+
+      copyEventLink();
+    });
+  }
+
   function bindShareButtons() {
-    document.querySelectorAll('.share-btn').forEach(function (button) {
+    document.querySelectorAll('.result-share-btn').forEach(function (button) {
       button.addEventListener('click', function () {
         var divisionId = button.getAttribute('data-division');
+        var position = button.getAttribute('data-position');
         var division = getDivisions().filter(function (item) {
           return safeId(item.id) === divisionId;
         })[0];
+        var result =
+          division &&
+          (division.rows || []).filter(function (row) {
+            return String(row.position) === position;
+          })[0];
 
-        if (!division || !KCVA.sharePoster || typeof KCVA.sharePoster.open !== 'function') {
+        if (
+          !division ||
+          !result ||
+          !KCVA.sharePoster ||
+          typeof KCVA.sharePoster.open !== 'function'
+        ) {
           showToast(i18n.t('event.posterError'));
           return;
         }
@@ -736,6 +735,7 @@
           KCVA.sharePoster.open({
             eventData: eventData,
             division: division,
+            result: result,
             onToast: showToast,
           }),
         )
@@ -783,10 +783,10 @@
     root.innerHTML =
       renderHero(status) +
       renderMainSplit(status) +
-      renderSponsors() +
       renderLowerSections(status);
 
     bindShareButtons();
+    bindEventShare();
     bindImageFallbacks();
     setDocumentTitle();
     lastStateSignature = stateSignature();
@@ -855,18 +855,7 @@
 
   i18n.ready.then(function () {
     statusOverride = getStatusOverride();
-    loadSponsors().then(loadEvent);
-  });
-
-  root.addEventListener('click', function (event) {
-    var tile = event.target.closest('.event-sponsor-tile');
-    if (!tile) return;
-    root.querySelectorAll('.event-sponsor-tile').forEach(function (item) {
-      item.classList.remove('is-active');
-      item.setAttribute('aria-pressed', 'false');
-    });
-    tile.classList.add('is-active');
-    tile.setAttribute('aria-pressed', 'true');
+    loadEvent();
   });
 
   document.addEventListener('kcva:languagechange', function () {
